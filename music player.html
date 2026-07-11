@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Music Player</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #1e1e1e;
+            color: #fff;
+        }
+        
+        .player {
+            background: #2d2d2d;
+            border-radius: 12px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .cover {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .artist {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+        
+        .time {
+            font-size: 12px;
+            color: #ccc;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: #444;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #1db954;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .btn {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .play-pause {
+            font-size: 32px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="player">
+        <img src="https://via.placeholder.com/300x300?text=Cover" alt="Cover" class="cover" id="cover">
+        <div class="info">
+            <div class="title" id="title">Unknown Song</div>
+            <div class="artist" id="artist">Unknown Artist</div>
+            <div class="time" id="time">0:00 / 0:00</div>
+        </div>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn prev" onclick="prevTrack()">⏮</button>
+            <button class="btn play-pause" onclick="togglePlay()">▶</button>
+            <button class="btn next" onclick="nextTrack()">⏭</button>
+        </div>
+    </div>
+
+    <script>
+        // サンプル曲データ（実際には好きな曲に差し替えて）
+        const playlist = [{
+            title: 'Sample Song 1',
+            artist: 'Artist A',
+            src: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav', // 短いサンプル音源
+            cover: 'https://via.placeholder.com/300x300?text=Song+1'
+        }, {
+            title: 'Sample Song 2',
+            artist: 'Artist B',
+            src: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+            cover: 'https://via.placeholder.com/300x300?text=Song+2'
+        }, {
+            title: 'Sample Song 3',
+            artist: 'Artist C',
+            src: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+            cover: 'https://via.placeholder.com/300x300?text=Song+3'
+        }];
+
+        let currentTrackIndex = 0;
+        let audio = new Audio();
+        let isPlaying = false;
+
+        const titleEl = document.getElementById('title');
+        const artistEl = document.getElementById('artist');
+        const timeEl = document.getElementById('time');
+        const coverEl = document.getElementById('cover');
+        const progressBar = document.getElementById('progressBar');
+        const progressContainer = document.getElementById('progressContainer');
+        const playPauseBtn = document.querySelector('.play-pause');
+
+        // 曲を読み込んで表示を更新
+        function loadTrack(index) {
+            const track = playlist[index];
+            audio.src = track.src;
+            titleEl.textContent = track.title;
+            artistEl.textContent = track.artist;
+            coverEl.src = track.cover;
+            timeEl.textContent = '0:00 / 0:00';
+            progressBar.style.width = '0%';
+        }
+
+        // 再生/一時停止
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playPauseBtn.textContent = '▶';
+            } else {
+                audio.play().catch(e => console.error('Play failed:', e));
+                playPauseBtn.textContent = '⏸';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        // 次曲
+        function nextTrack() {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                audio.play().catch(e => console.error('Play failed:', e));
+            }
+        }
+
+        // 前曲
+        function prevTrack() {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            loadTrack(currentTrackIndex);
+            if (isPlaying) {
+                audio.play().catch(e => console.error('Play failed:', e));
+            }
+        }
+
+        // 再生時間の更新
+        audio.addEventListener('timeupdate', () => {
+            const currentTime = audio.currentTime;
+            const duration = audio.duration || 0;
+
+            const currentMinutes = Math.floor(currentTime / 60);
+            const currentSeconds = Math.floor(currentTime % 60);
+            const durationMinutes = Math.floor(duration / 60);
+            const durationSeconds = Math.floor(duration % 60);
+
+            timeEl.textContent =
+                `${currentMinutes}:${currentSeconds.toString().padStart(2, '0')} / ` +
+                `${durationMinutes}:${durationSeconds.toString().padStart(2, '0')}`;
+
+            if (duration > 0) {
+                const progressPercent = (currentTime / duration) * 100;
+                progressBar.style.width = `${progressPercent}%`;
+            }
+        });
+
+        // 曲が終わったら次へ
+        audio.addEventListener('ended', () => {
+            nextTrack();
+        });
+
+        // プログレスバーをクリックしたらシーク
+        progressContainer.addEventListener('click', (e) => {
+            const rect = progressContainer.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width;
+            audio.currentTime = percent * audio.duration;
+        });
+
+        // 初期ロード
+        loadTrack(currentTrackIndex);
+    </script>
+</body>
+
+</html>
